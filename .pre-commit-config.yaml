@@ -1,0 +1,7 @@
+# Git hooks, installed once per clone with `pnpm hooks:install` (prek from mise.toml).
+# Renovate's pre-commit manager bumps the rev.
+repos:
+  - repo: https://github.com/pjrobot/hooks
+    rev: v0.1.0
+    hooks:
+      - id: secret-scan

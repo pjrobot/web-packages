@@ -1,0 +1,39 @@
+{
+  "name": "@peterramsay/tsconfig",
+  "version": "1.1.0",
+  "description": "Base TypeScript configs: strict with noUncheckedIndexedAccess, a stricter preset with exactOptionalPropertyTypes and verbatimModuleSyntax, and a Next.js app preset on top",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./base.json": "./base.json",
+    "./strict.json": "./strict.json",
+    "./next.json": "./next.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "base.json",
+    "strict.json",
+    "next.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pjrobot/web-packages.git",
+    "directory": "packages/tsconfig"
+  },
+  "homepage": "https://github.com/pjrobot/web-packages/tree/main/packages/tsconfig",
+  "bugs": "https://github.com/pjrobot/web-packages/issues"
+}

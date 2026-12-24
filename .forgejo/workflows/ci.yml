@@ -1,0 +1,76 @@
+name: CI
+
+# verify ──▶ publish (push to main only)
+#
+# verify runs on every PR and on main: lint, typecheck, build, test, and a dry run of the
+# publish that says which versions a merge would release. publish then releases every package
+# whose version is not in the registry yet; see README.md, "Releasing".
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A merge fires `pull_request` and `push` on the same tree; serialise rather than cancel, so a
+# publish is never killed half-way.
+concurrency:
+  group: web-packages-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: docker
+    timeout-minutes: 15
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v7
+      # Node from .node-version, the pnpm that packageManager pins (through corepack), the
+      # pnpm store (one for every lockfile, on the runner's /mnt/ci-data volume) and a frozen
+      # install.
+      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.11.0
+        with:
+          store-dir: /mnt/ci-data/pnpm-store
+      - name: Lint (Biome)
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Build
+        run: pnpm build
+      - name: Test
+        run: pnpm test
+      - name: What a merge would publish
+        env:
+          NPM_REGISTRY: ${{ vars.NPM_REGISTRY }}
+        run: node scripts/publish.mjs --dry-run
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: docker
+    timeout-minutes: 10
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v7
+      # Node from .node-version, the pnpm that packageManager pins (through corepack), the
+      # pnpm store (one for every lockfile, on the runner's /mnt/ci-data volume) and a frozen
+      # install.
+      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.11.0
+        with:
+          store-dir: /mnt/ci-data/pnpm-store
+      - run: pnpm build
+      - name: Publish versions not yet in the registry
+        env:
+          # packages-bot's token, write:package only, and used for nothing else. An org secret on
+          # peterramsay, so it reaches this job and no other repo's.
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_PUBLISH_TOKEN }}
+          # This forge's own registry. Unset, the script would publish to npmjs.com with the
+          # wrong token, so the job stops first.
+          NPM_REGISTRY: ${{ vars.NPM_REGISTRY }}
+        run: |
+          if [ -z "$NPM_REGISTRY" ]; then
+            echo "::error::the NPM_REGISTRY variable is not set for this repo"
+            exit 1
+          fi
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::PACKAGES_PUBLISH_TOKEN is not available to this job"
+            exit 1
+          fi
+          node scripts/publish.mjs

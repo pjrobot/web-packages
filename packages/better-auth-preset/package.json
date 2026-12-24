@@ -1,0 +1,53 @@
+{
+  "name": "@peterramsay/better-auth-preset",
+  "version": "0.2.0",
+  "description": "The better-auth options the web apps share: sign-up closed everywhere, including social providers and the user table, social accounts linked only on purpose, a required cookie prefix, database-made ids and an e2e rate-limit switch; and the browser's half of social sign-in",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@peterramsay/tsconfig": "workspace:*",
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "better-auth": "1.7.30"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pjrobot/web-packages.git",
+    "directory": "packages/better-auth-preset"
+  },
+  "homepage": "https://github.com/pjrobot/web-packages/tree/main/packages/better-auth-preset",
+  "bugs": "https://github.com/pjrobot/web-packages/issues",
+  "peerDependencies": {
+    "better-auth": ">=1.6.0 <2"
+  }
+}

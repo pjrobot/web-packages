@@ -1,0 +1,29 @@
+{
+  "name": "web-packages",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Shared npm packages for the web apps, published as @peterramsay/* to Forgejo's npm registry",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "build": "pnpm -r --filter './packages/*' run build",
+    "lint": "biome check --error-on-warnings .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "pnpm -r --filter './packages/*' run typecheck",
+    "test": "pnpm -r --filter './packages/*' run test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "release:plan": "node scripts/publish.mjs --dry-run",
+    "hooks:install": "prek install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@peterramsay/biome-config": "workspace:*",
+    "@peterramsay/tsconfig": "workspace:*",
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

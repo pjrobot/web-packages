@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+/*
+ * Every colour is a token on bare :root, redefined for dark under BOTH
+ * `prefers-color-scheme: dark` (unless data-theme="light") and data-theme="dark", and
+ * again under print so a dark-theme reader does not print pale ink onto white. Never
+ * give a colour its only definition inside a media or [data-theme] block. Components
+ * style through these tokens and never need `dark:`.
+ *
+ * These values are a neutral placeholder. Each app has its own look: replace them, keep the
+ * structure, and update the themeColor pair in app/layout.tsx and lint-tokens.config.json to
+ * match --bg.
+ */
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #efefec;
+  --line: #e2e2dd;
+  --line-strong: #c8c8c1;
+  --ink: #1a1b1c;
+  --ink-2: #45474a;
+  --muted: #6e7074;
+  --accent: #2b59c3;
+  --accent-ink: #ffffff;
+  --accent-soft: #e4ebf8;
+  --neg: #b3402b;
+  --neg-soft: #f8e7e3;
+  --ring: #2b59c3;
+  --shadow: 0 1px 2px rgb(26 27 28 / 0.05), 0 6px 20px -12px rgb(26 27 28 / 0.25);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131415;
+    --surface: #1b1c1e;
+    --surface-2: #161718;
+    --line: #2b2d30;
+    --line-strong: #3c3f43;
+    --ink: #ebecee;
+    --ink-2: #c6c8cc;
+    --muted: #979a9f;
+    --accent: #85a6ef;
+    --accent-ink: #0d1424;
+    --accent-soft: #1b2640;
+    --neg: #ef8b74;
+    --neg-soft: #33190f;
+    --ring: #85a6ef;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px -12px rgb(0 0 0 / 0.8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131415;
+  --surface: #1b1c1e;
+  --surface-2: #161718;
+  --line: #2b2d30;
+  --line-strong: #3c3f43;
+  --ink: #ebecee;
+  --ink-2: #c6c8cc;
+  --muted: #979a9f;
+  --accent: #85a6ef;
+  --accent-ink: #0d1424;
+  --accent-soft: #1b2640;
+  --neg: #ef8b74;
+  --neg-soft: #33190f;
+  --ring: #85a6ef;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px -12px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root:not([data-theme="light"]) {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f4f4f2;
+    --line: #d6d6d0;
+    --line-strong: #a8a8a0;
+    --ink: #000000;
+    --ink-2: #222222;
+    --muted: #555555;
+    --accent: #2b59c3;
+    --accent-ink: #ffffff;
+    --accent-soft: #eeeeee;
+    --neg: #b3402b;
+    --neg-soft: #ffffff;
+    --shadow: none;
+    color-scheme: light;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-neg: var(--neg);
+  --color-neg-soft: var(--neg-soft);
+  --color-ring: var(--ring);
+  --shadow-card: var(--shadow);
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  /* Type scale for the sizes Tailwind's defaults don't cover; lint-tokens flags text-[Npx]. */
+  --text-ui: 13px; /* controls and compact body text */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

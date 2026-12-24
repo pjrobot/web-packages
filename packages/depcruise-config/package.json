@@ -1,0 +1,43 @@
+{
+  "name": "@peterramsay/depcruise-config",
+  "version": "0.2.0",
+  "description": "Shared dependency-cruiser presets: base rules and options, and the layering of a Next.js app and of a public site",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./base": "./base.mjs",
+    "./next-app": "./next-app.mjs",
+    "./site": "./site.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "base.mjs",
+    "next-app.mjs",
+    "site.mjs",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "peerDependencies": {
+    "dependency-cruiser": "^18.7.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "dependency-cruiser": "18.9.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pjrobot/web-packages.git",
+    "directory": "packages/depcruise-config"
+  },
+  "homepage": "https://github.com/pjrobot/web-packages/tree/main/packages/depcruise-config",
+  "bugs": "https://github.com/pjrobot/web-packages/issues"
+}

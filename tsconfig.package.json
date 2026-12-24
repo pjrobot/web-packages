@@ -1,0 +1,12 @@
+{
+  // What every package here compiles with: the strict preset it publishes, plus Node's own
+  // module resolution, because the output is run by Node directly and not by a bundler. Under
+  // NodeNext a relative import without its `.js` extension is a type error rather than a
+  // runtime one in a consumer.
+  "extends": "@peterramsay/tsconfig/strict.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"]
+  }
+}

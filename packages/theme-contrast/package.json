@@ -1,0 +1,45 @@
+{
+  "name": "@peterramsay/theme-contrast",
+  "version": "0.1.0",
+  "description": "WCAG 2.2 contrast for colour tokens: read the themes out of a token stylesheet, and check the pairs an app uses against AA",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@peterramsay/tsconfig": "workspace:*",
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pjrobot/web-packages.git",
+    "directory": "packages/theme-contrast"
+  },
+  "homepage": "https://github.com/pjrobot/web-packages/tree/main/packages/theme-contrast",
+  "bugs": "https://github.com/pjrobot/web-packages/issues"
+}

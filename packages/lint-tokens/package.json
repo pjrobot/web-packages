@@ -1,0 +1,55 @@
+{
+  "name": "@peterramsay/lint-tokens",
+  "version": "0.2.0",
+  "description": "Fail on raw colours and arbitrary Tailwind colour, spacing, font-size and radius values in component source outside the token files",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "lint-tokens": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./schema.json": "./schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "schema.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && vitest run",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@babel/parser": "8.1.8",
+    "picomatch": "4.0.7"
+  },
+  "devDependencies": {
+    "@peterramsay/tsconfig": "workspace:*",
+    "@types/node": "26.6.12",
+    "@types/picomatch": "4.0.3",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pjrobot/web-packages.git",
+    "directory": "packages/lint-tokens"
+  },
+  "homepage": "https://github.com/pjrobot/web-packages/tree/main/packages/lint-tokens",
+  "bugs": "https://github.com/pjrobot/web-packages/issues"
+}

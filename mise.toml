@@ -1,0 +1,3 @@
+# Tools this repo needs beyond the workstation's (pnpm and Node come from there).
+[tools]
+"aqua:j178/prek" = "0.6.2"

@@ -1,0 +1,40 @@
+{
+  "name": "@peterramsay/biome-config",
+  "version": "1.0.1",
+  "description": "The shared Biome config: recommended rules, 2 spaces, 100 columns, double quotes, semicolons, trailing commas, sorted imports",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./shared.json",
+    "./biome": "./shared.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "shared.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "peerDependencies": {
+    "@biomejs/biome": "^2.5.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pjrobot/web-packages.git",
+    "directory": "packages/biome-config"
+  },
+  "homepage": "https://github.com/pjrobot/web-packages/tree/main/packages/biome-config",
+  "bugs": "https://github.com/pjrobot/web-packages/issues"
+}

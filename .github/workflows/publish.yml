@@ -1,0 +1,60 @@
+name: Publish to npm
+
+# Publishes to npmjs.com every package whose version is not there yet. It runs
+# on each push to main, which arrives here from the mirror, and by hand.
+#
+# Authentication is npm's trusted publishing: npm accepts this workflow in
+# this repository as the publisher of each package, so no npm token is stored
+# anywhere. Each version carries a provenance attestation that names the
+# commit it was built from.
+#
+# A package's very first version is the exception. npm can only name a
+# trusted publisher for a package that exists, so that one publish uses a
+# token in the NPM_TOKEN secret, which is deleted afterwards. See README.md,
+# "Releasing".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # the identity npm checks, and the provenance signature
+
+# Never two publishes at once, and never one killed half-way.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: The pinned pnpm, and an npm new enough for trusted publishing
+        run: |
+          corepack enable
+          pnpm --version
+          # Trusted publishing needs npm 11.5.1 or later.
+          npm --version
+          node -e '
+            const [a, b, c] = process.argv[1].split(".").map(Number);
+            if (a < 11 || (a === 11 && (b < 5 || (b === 5 && c < 1)))) process.exit(1);
+          ' "$(npm --version)"
+      - run: pnpm install --frozen-lockfile
+      # The same checks CI runs, so nothing is published from a tree CI
+      # would refuse.
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+      - name: Publish versions not yet on npm
+        env:
+          # Empty except for a package's first version; see the header.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"
+        run: node scripts/publish.mjs

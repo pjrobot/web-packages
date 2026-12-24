@@ -1,0 +1,49 @@
+{
+  "name": "@peterramsay/fake-oauth",
+  "version": "0.1.0",
+  "description": "Stand-ins for Google's and Microsoft's OAuth for an end-to-end suite: servers that check what the real ones check and agree at once, a fetch preload that sends the app server to them, and a Playwright route for the browser",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./outside-hosts": {
+      "types": "./dist/outside-hosts.d.ts",
+      "default": "./dist/outside-hosts.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@peterramsay/tsconfig": "workspace:*",
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pjrobot/web-packages.git",
+    "directory": "packages/fake-oauth"
+  },
+  "homepage": "https://github.com/pjrobot/web-packages/tree/main/packages/fake-oauth",
+  "bugs": "https://github.com/pjrobot/web-packages/issues"
+}

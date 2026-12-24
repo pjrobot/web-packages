@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "lint-tokens config",
+  "description": "lint-tokens.config.json: which files to scan for raw design values, which files define the tokens, and which findings are accepted and why.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "include": {
+      "description": "Globs of files to scan, relative to this file. Default: every JS, TS and CSS source.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exclude": {
+      "description": "Globs of files to skip, added to the built-in exclusions (node_modules, build output, .d.ts).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tokenFiles": {
+      "description": "The files that define the tokens. Raw values are what they are for, so they are not scanned.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color-hex": {
+          "type": "boolean"
+        },
+        "color-function": {
+          "type": "boolean"
+        },
+        "color-named": {
+          "type": "boolean"
+        },
+        "tailwind-color": {
+          "type": "boolean"
+        },
+        "tailwind-spacing": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "utilities": {
+                  "description": "Replaces the default spacing utilities (p*, m*, gap*, space-*, scroll-p*, scroll-m*).",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "allow": {
+                  "description": "Arbitrary values allowed everywhere, e.g. \"1px\".",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "tailwind-font-size": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "utilities": {
+                  "description": "Replaces the default font-size utilities (text).",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "allow": {
+                  "description": "Arbitrary values allowed everywhere, e.g. \"11px\".",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "tailwind-radius": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "utilities": {
+                  "description": "Replaces the default radius utilities (rounded and every side and corner).",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "allow": {
+                  "description": "Arbitrary values allowed everywhere, e.g. \"2px\".",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "allow": {
+      "description": "Accepted findings. Each says why.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "reason"],
+        "properties": {
+          "file": {
+            "description": "A path or glob, relative to this file.",
+            "type": "string"
+          },
+          "value": {
+            "description": "The exact value as reported. Omitted: any value in the file.",
+            "type": "string"
+          },
+          "rule": {
+            "enum": [
+              "color-hex",
+              "color-function",
+              "color-named",
+              "tailwind-color",
+              "tailwind-spacing",
+              "tailwind-font-size",
+              "tailwind-radius"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
