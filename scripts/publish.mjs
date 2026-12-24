@@ -88,6 +88,7 @@ if (token) {
 }
 
 let failed = 0;
+const accepted = [];
 for (const p of pending) {
   console.log(`\nPublishing ${p.name}@${p.version}`);
   const result = spawnSync(
@@ -104,11 +105,30 @@ for (const p of pending) {
     failed++;
     continue;
   }
-  const versions = await publishedVersions(p.name);
-  if (!versions.has(p.version)) {
-    console.error(`${p.name}@${p.version} was accepted but the registry does not list it.`);
-    failed++;
+  accepted.push(p);
+}
+
+// The registry can take minutes to list a version it has just accepted: npmjs.com took about
+// four for packages it had never seen (2026-12-24). Keep asking until every accepted version
+// is listed, and only call it a failure if one still isn't when the time is up.
+const waitSeconds = Number(process.env.PUBLISH_VERIFY_SECONDS ?? 420);
+const deadline = Date.now() + waitSeconds * 1000;
+let unlisted = accepted;
+while (unlisted.length > 0) {
+  const still = [];
+  for (const p of unlisted) {
+    if (!(await publishedVersions(p.name)).has(p.version)) still.push(p);
   }
+  unlisted = still;
+  if (unlisted.length === 0 || Date.now() >= deadline) break;
+  console.log(`Waiting for the registry to list ${unlisted.length} of ${accepted.length}...`);
+  await new Promise((resolve) => setTimeout(resolve, 15_000));
+}
+for (const p of unlisted) {
+  console.error(
+    `${p.name}@${p.version} was accepted, but the registry did not list it within ${waitSeconds} s.`,
+  );
+  failed++;
 }
 
 process.exit(failed === 0 ? 0 : 1);
