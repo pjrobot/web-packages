@@ -29,7 +29,7 @@
   "devDependencies": {
     "@peterramsay/tsconfig": "workspace:*",
     "@types/node": "26.6.12",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "vitest": "5.1.2",
     "better-auth": "1.7.32"
   },
