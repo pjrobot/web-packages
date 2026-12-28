@@ -1,35 +1,49 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { afterAll, describe, expect, it } from "vitest";
 
-import ts from "typescript";
-import { describe, expect, it } from "vitest";
+// Through the tsc command, as a consumer uses the presets: TypeScript 7 has no JavaScript
+// `createProgram` or `readConfigFile`.
+const pkg = fileURLToPath(new URL("..", import.meta.url));
+const tsc = join(pkg, "node_modules", ".bin", "tsc");
+const roots: string[] = [];
 
-const here = fileURLToPath(new URL("..", import.meta.url));
+afterAll(() => {
+  for (const root of roots) rmSync(root, { recursive: true, force: true });
+});
 
-function load(preset: string): ts.CompilerOptions {
-  const path = `${here}${preset}`;
-  const { config, error } = ts.readConfigFile(path, ts.sys.readFile);
-  if (error) throw new Error(ts.flattenDiagnosticMessageText(error.messageText, "\n"));
-  const parsed = ts.parseJsonConfigFileContent(config, ts.sys, here, undefined, path);
-  expect(parsed.errors.filter((d) => d.code !== 18003)).toEqual([]);
-  return parsed.options;
+/** A preset's options as tsc resolves them, `extends` included. Throws if tsc refuses any. */
+function load(preset: string): Record<string, unknown> {
+  const out = execFileSync(tsc, ["--showConfig", "-p", join(pkg, preset)], { encoding: "utf8" });
+  return JSON.parse(out).compilerOptions;
 }
 
+/** The error codes tsc reports for one source file in a throwaway project on a preset. */
 function diagnostics(preset: string, source: string): string[] {
-  const options = { ...load(preset), noEmit: true, types: [] };
-  const host = ts.createCompilerHost(options);
-  const file = "/virtual/sample.ts";
-  const original = host.getSourceFile;
-  host.getSourceFile = (name, version) =>
-    name === file ? ts.createSourceFile(name, source, version) : original(name, version);
-  host.fileExists = (
-    (exists) => (name: string) =>
-      name === file || exists(name)
-  )(host.fileExists);
-  const program = ts.createProgram([file], options, host);
-  return ts
-    .getPreEmitDiagnostics(program)
-    .filter((d) => d.file?.fileName === file)
-    .map((d) => `TS${d.code}`);
+  const root = mkdtempSync(join(tmpdir(), "tsconfig-"));
+  roots.push(root);
+  writeFileSync(join(root, "sample.ts"), source);
+  writeFileSync(
+    join(root, "tsconfig.json"),
+    JSON.stringify({
+      extends: join(pkg, preset),
+      compilerOptions: { noEmit: true, types: [] },
+      files: ["sample.ts"],
+    }),
+  );
+  try {
+    execFileSync(tsc, ["-p", root, "--pretty", "false"], { encoding: "utf8" });
+    return [];
+  } catch (error) {
+    const out = (error as { stdout?: string }).stdout ?? "";
+    const codes = [...out.matchAll(/error (TS\d+):/g)].map((match) => String(match[1]));
+    // tsc failed without reporting an error: it did not run, which is not a clean compile.
+    if (codes.length === 0) throw error;
+    return codes;
+  }
 }
 
 describe("base.json", () => {
@@ -38,7 +52,7 @@ describe("base.json", () => {
     expect(options.strict).toBe(true);
     expect(options.noUncheckedIndexedAccess).toBe(true);
     expect(options.isolatedModules).toBe(true);
-    expect(options.moduleResolution).toBe(ts.ModuleResolutionKind.Bundler);
+    expect(options.moduleResolution).toBe("bundler");
   });
 
   it("leaves the two stricter options off", () => {
@@ -58,10 +72,10 @@ describe("strict.json", () => {
   it("is base.json plus exactOptionalPropertyTypes and verbatimModuleSyntax", () => {
     const base = load("base.json");
     const strict = load("strict.json");
-    const { exactOptionalPropertyTypes, verbatimModuleSyntax, configFilePath, ...rest } = strict;
+    const { exactOptionalPropertyTypes, verbatimModuleSyntax, ...rest } = strict;
     expect(exactOptionalPropertyTypes).toBe(true);
     expect(verbatimModuleSyntax).toBe(true);
-    expect(rest).toEqual({ ...base, configFilePath: undefined });
+    expect(rest).toEqual(base);
   });
 
   it("refuses undefined for an optional property, where base accepts it", () => {
@@ -75,14 +89,14 @@ describe("next.json", () => {
   it("is strict.json plus the options every Next app repeats", () => {
     const strict = load("strict.json");
     const next = load("next.json");
-    const { lib, jsx, noEmit, incremental, allowJs, plugins, configFilePath, ...rest } = next;
-    expect(lib).toEqual(["lib.es2023.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"]);
-    expect(jsx).toBe(ts.JsxEmit.ReactJSX);
+    const { lib, jsx, noEmit, incremental, allowJs, plugins, ...rest } = next;
+    expect(lib).toEqual(["es2023", "dom", "dom.iterable"]);
+    expect(jsx).toBe("react-jsx");
     expect(noEmit).toBe(true);
     expect(incremental).toBe(true);
     expect(allowJs).toBe(false);
     expect(plugins).toEqual([{ name: "next" }]);
-    const { lib: _strictLib, configFilePath: _strictPath, ...strictRest } = strict;
+    const { lib: _strictLib, ...strictRest } = strict;
     expect(rest).toEqual(strictRest);
   });
 
