@@ -26,7 +26,7 @@ jobs:
       # Node from .node-version, the pnpm that packageManager pins (through corepack), the
       # pnpm store (one for every lockfile, on the runner's /mnt/ci-data volume) and a frozen
       # install.
-      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.11.0
+      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.13.0
         with:
           store-dir: /mnt/ci-data/pnpm-store
       - name: Lint (Biome)
@@ -52,7 +52,7 @@ jobs:
       # Node from .node-version, the pnpm that packageManager pins (through corepack), the
       # pnpm store (one for every lockfile, on the runner's /mnt/ci-data volume) and a frozen
       # install.
-      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.11.0
+      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.13.0
         with:
           store-dir: /mnt/ci-data/pnpm-store
       - run: pnpm build
