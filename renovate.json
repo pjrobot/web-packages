@@ -3,6 +3,7 @@
   "extends": ["config:recommended", ":dependencyDashboard"],
   "timezone": "Europe/London",
   "prConcurrentLimit": 5,
+  "branchConcurrentLimit": 10,
   "prHourlyLimit": 0,
   "description": [
     "Package repo: npm (pnpm), packageManager and .node-version.",
