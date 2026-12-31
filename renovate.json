@@ -28,13 +28,13 @@
       "description": "Node majors wait on the dashboard, as in the apps.",
       "matchDepNames": ["node"],
       "matchUpdateTypes": ["major"],
-      "dependencyDashboardApproval": true
+      "prCreation": "approval"
     },
     {
       "description": "TypeScript 7 drops the JavaScript compiler API the tsconfig tests use, and the apps are on 6. A major waits on the dashboard.",
       "matchPackageNames": ["typescript"],
       "matchUpdateTypes": ["major"],
-      "dependencyDashboardApproval": true
+      "prCreation": "approval"
     },
     {
       "description": "Biome and its schema URL move together, and the shared config's peer range is widened, not replaced.",
