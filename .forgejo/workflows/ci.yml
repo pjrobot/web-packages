@@ -23,10 +23,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: https://data.forgejo.org/actions/checkout@v7
-      # Node from .node-version, the pnpm that packageManager pins (through corepack), the
+      # Node from .node-version, the pnpm that packageManager pins, the
       # pnpm store (one for every lockfile, on the runner's /mnt/ci-data volume) and a frozen
       # install.
-      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.13.1
+      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.15.0
         with:
           store-dir: /mnt/ci-data/pnpm-store
       - name: Lint (Biome)
@@ -49,10 +49,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: https://data.forgejo.org/actions/checkout@v7
-      # Node from .node-version, the pnpm that packageManager pins (through corepack), the
+      # Node from .node-version, the pnpm that packageManager pins, the
       # pnpm store (one for every lockfile, on the runner's /mnt/ci-data volume) and a frozen
       # install.
-      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.13.1
+      - uses: https://github.com/pjrobot/actions/setup-pnpm@v0.15.0
         with:
           store-dir: /mnt/ci-data/pnpm-store
       - run: pnpm build
